@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GO School — Philippine Universities & Colleges by Course</title>
+
+  <!-- Web App Manifest & Theme -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#9b2335">
+  <link rel="apple-touch-icon" href="icon-192.jpeg">
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #9b2335;
+      --accent-dark: #741826;
+      --accent-soft: #9b233520;
+      --line: #8884;
+      --card: Canvas;
+      --bg: #f6f4f5;
+      --ink: CanvasText;
+      --muted: #666;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --card: #1d1d1f;
+        --muted: #aaa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      background: rgba(0, 0, 0, .28);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .search-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .search-row { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    input[type="search"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: .95rem;
+    }
+    input[type="search"]:focus, select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .course-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .meta {
+      font-size: .86rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #9b233544;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.25;
+    }
+    .loc {
+      margin: 0;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: .76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .note {
+      margin: 2px 0 0;
+      font-size: .84rem;
+      line-height: 1.4;
+      opacity: .9;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: .82rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn:hover { opacity: .9; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    dialog {
+      margin: 0 0 0 auto;
+      height: 100%;
+      max-height: 100%;
+      width: min(300px, 84vw);
+      border: 0;
+      padding: 14px 16px 24px;
+      background: Canvas;
+      color: CanvasText;
+      overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, .5); }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .drawer-head button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .drawer-link {
+      display: block;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--line);
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .drawer-link:hover { color: var(--accent); }
+    .section-tag {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      opacity: .65;
+      margin: 14px 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>GO School</h1>
+    <button class="icon-btn" type="button" aria-label="Menu" onclick="drawer.showModal()">☰</button>
+  </header>
+
+  <main>
+    <section class="search-bar" aria-label="Search schools and courses">
+      <div class="search-row">
+        <input
+          type="search"
+          id="schoolSearch"
+          placeholder="Search school, city, province, or course..."
+          aria-label="Search school, city, province, or course"
+          autocomplete="off"
+        >
+        <select id="regionFilter" aria-label="Filter by region">
+          <option value="">All Regions</option>
+        </select>
+        <select id="typeFilter" aria-label="Filter by institution type">
+          <option value="">All Types</option>
+          <option value="State University">State University</option>
+          <option value="Private University">Private University</option>
+          <option value="Local University">Local University</option>
+        </select>
+      </div>
+      <div class="course-pills" id="coursePills" aria-label="Filter by course"></div>
+    </section>
+
+    <div class="meta">
+      <span id="resultCount">Showing schools</span>
+      <button type="button" class="pill" id="resetBtn" hidden>Reset filters</button>
+    </div>
+
+    <section class="grid" id="schoolGrid" aria-live="polite"></section>
+  </main>
+
+  <dialog id="drawer" aria-label="GO Navigation">
+    <div class="drawer-head">
+      <b>GO Ecosystem</b>
+      <form method="dialog"><button aria-label="Close">✕</button></form>
+    </div>
+    <a class="drawer-link" href="go-regions.html">GO Places (Regions & Cities)</a>
+    <a class="drawer-link" href="go-school.html">GO School (Universities & Colleges)</a>
+    <div class="section-tag">Quick Course Filters</div>
+    <div id="drawerCourses"></div>
+  </dialog>
+
+  <script>
+    const COURSES = [
+      'All Courses',
+      'IT & Computer Science',
+      'Engineering',
+      'Medicine & Health',
+      'Nursing',
+      'Law',
+      'Education',
+      'Business & Accountancy',
+      'Architecture',
+      'Agriculture'
+    ];
+
+    const SCHOOLS = [
+      {
+        name: 'University of the Philippines Diliman',
+        city: 'Quezon City',
+        region: 'NCR',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Law', 'Business & Accountancy', 'Architecture', 'Education'],
+        note: 'Flagship UP campus known for research, engineering, sciences, law, and humanities.',
+        site: 'https://upd.edu.ph'
+      },
+      {
+        name: 'Ateneo de Manila University',
+        city: 'Quezon City',
+        region: 'NCR',
+        type: 'Private University',
+        courses: ['Business & Accountancy', 'Law', 'IT & Computer Science', 'Medicine & Health', 'Education'],
+        note: 'Leading private university for liberal arts, management, law, and computing.',
+        site: 'https://www.ateneo.edu'
+      },
+      {
+        name: 'De La Salle University',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'Private University',
+        courses: ['Business & Accountancy', 'Engineering', 'IT & Computer Science', 'Education'],
+        note: 'Research-oriented university recognized for engineering, business, and education.',
+        site: 'https://www.dlsu.edu.ph'
+      },
+      {
+        name: 'University of Santo Tomas',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'Private University',
+        courses: ['Medicine & Health', 'Nursing', 'Architecture', 'Engineering', 'Law', 'Business & Accountancy'],
+        note: 'Renowned for medicine, nursing, pharmacy, architecture, and board exam performance.',
+        site: 'https://www.ust.edu.ph'
+      },
+      {
+        name: 'University of the Philippines Manila',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'State University',
+        courses: ['Medicine & Health', 'Nursing'],
+        note: 'National leader in health sciences hosting the Philippine General Hospital (PGH).',
+        site: 'https://www.upm.edu.ph'
+      },
+      {
+        name: 'Polytechnic University of the Philippines',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'State University',
+        courses: ['Business & Accountancy', 'Engineering', 'IT & Computer Science', 'Education', 'Architecture'],
+        note: 'Affordable state university strong in accountancy, engineering, and communication.',
+        site: 'https://www.pup.edu.ph'
+      },
+      {
+        name: 'University of the East',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'Private University',
+        courses: ['IT & Computer Science', 'Business & Accountancy', 'Medicine & Health', 'Engineering', 'Law'],
+        note: 'Established Manila university recognized for business, dentistry, IT, and law.',
+        site: 'https://www.ue.edu.ph'
+      },
+      {
+        name: 'Pamantasan ng Lungsod ng Maynila',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'Local University',
+        courses: ['Medicine & Health', 'Nursing', 'Engineering', 'IT & Computer Science', 'Law', 'Business & Accountancy'],
+        note: 'City-funded university in Intramuros offering strong health, IT, and law programs.',
+        site: 'https://www.plm.edu.ph'
+      },
+      {
+        name: 'Mapúa University',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'Private University',
+        courses: ['Engineering', 'Architecture', 'IT & Computer Science'],
+        note: 'Known for ABET-accredited engineering, architecture, and computing degrees.',
+        site: 'https://www.mapua.edu.ph'
+      },
+      {
+        name: 'Philippine Normal University',
+        city: 'Manila',
+        region: 'NCR',
+        type: 'State University',
+        courses: ['Education'],
+        note: 'The Philippines’ National Center for Teacher Education.',
+        site: 'https://www.pnu.edu.ph'
+      },
+      {
+        name: 'Saint Louis University',
+        city: 'Baguio',
+        region: 'CAR',
+        type: 'Private University',
+        courses: ['Nursing', 'Medicine & Health', 'Engineering', 'IT & Computer Science', 'Law', 'Business & Accountancy'],
+        note: 'Premier university in Northern Luzon with strong nursing and engineering programs.',
+        placeLink: 'go-baguio.html',
+        site: 'https://www.slu.edu.ph'
+      },
+      {
+        name: 'Benguet State University',
+        city: 'La Trinidad, Benguet',
+        region: 'CAR',
+        type: 'State University',
+        courses: ['Agriculture', 'Education', 'Nursing'],
+        note: 'Leading Cordillera state university for agriculture, forestry, and teacher education.',
+        placeLink: 'go-baguio.html',
+        site: 'https://www.bsu.edu.ph'
+      },
+      {
+        name: 'Central Luzon State University',
+        city: 'Science City of Muñoz, Nueva Ecija',
+        region: 'Region III',
+        type: 'State University',
+        courses: ['Agriculture', 'Engineering', 'Education'],
+        note: 'CHED Center of Excellence in agriculture, agricultural engineering, and biology.',
+        site: 'https://clsu.edu.ph'
+      },
+      {
+        name: 'Bulacan State University',
+        city: 'Malolos, Bulacan',
+        region: 'Region III',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Education', 'Architecture', 'Law'],
+        note: 'Major Central Luzon state university known for engineering and IT.',
+        placeLink: 'https://gobulacan.vercel.app',
+        site: 'https://www.bulsu.edu.ph'
+      },
+      {
+        name: 'Holy Angel University',
+        city: 'Angeles City, Pampanga',
+        region: 'Region III',
+        type: 'Private University',
+        courses: ['IT & Computer Science', 'Engineering', 'Business & Accountancy', 'Nursing', 'Education'],
+        note: 'Top private university in Pampanga for computing, engineering, and business.',
+        placeLink: 'https://gopampanga.vercel.app',
+        site: 'https://www.hau.edu.ph'
+      },
+      {
+        name: 'Bataan Peninsula State University',
+        city: 'Balanga, Bataan',
+        region: 'Region III',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Nursing', 'Education'],
+        note: 'Primary state university serving Bataan across engineering and allied health.',
+        placeLink: 'https://gobataan.vercel.app',
+        site: 'https://www.bpsu.edu.ph'
+      },
+      {
+        name: 'University of the Philippines Los Baños',
+        city: 'Los Baños, Laguna',
+        region: 'Region IV-A',
+        type: 'State University',
+        courses: ['Agriculture', 'Engineering', 'IT & Computer Science'],
+        note: 'Flagship hub for agriculture, forestry, biotechnology, and environmental science.',
+        placeLink: 'https://golaguna-azure.vercel.app',
+        site: 'https://uplb.edu.ph'
+      },
+      {
+        name: 'Cavite State University',
+        city: 'Indang, Cavite',
+        region: 'Region IV-A',
+        type: 'State University',
+        courses: ['Agriculture', 'Engineering', 'IT & Computer Science', 'Nursing', 'Education'],
+        note: 'Premier state university in Cavite offering wide-ranging degree programs.',
+        site: 'https://cvsu.edu.ph'
+      },
+      {
+        name: 'Batangas State University',
+        city: 'Batangas City',
+        region: 'Region IV-A',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Architecture', 'Business & Accountancy', 'Education'],
+        note: 'Designated National Engineering University with strong research and tech tracks.',
+        placeLink: 'https://gobatangas.vercel.app',
+        site: 'https://batstateu.edu.ph'
+      },
+      {
+        name: 'Marinduque State University',
+        city: 'Boac, Marinduque',
+        region: 'Region IV-B',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Education', 'Agriculture', 'Business & Accountancy'],
+        note: 'Leading higher education institution serving Marinduque province.',
+        placeLink: 'https://go-marinduque.vercel.app',
+        site: 'https://www.marsu.edu.ph'
+      },
+      {
+        name: 'University of San Carlos',
+        city: 'Cebu City',
+        region: 'Region VII',
+        type: 'Private University',
+        courses: ['Engineering', 'Architecture', 'Business & Accountancy', 'IT & Computer Science', 'Law', 'Education'],
+        note: 'Top Central Visayas university with deep strength in engineering, law, and design.',
+        placeLink: 'https://gocebu.vercel.app',
+        site: 'https://www.usc.edu.ph'
+      },
+      {
+        name: 'Cebu Technological University',
+        city: 'Cebu City',
+        region: 'Region VII',
+        type: 'State University',
+        courses: ['Engineering', 'IT & Computer Science', 'Education'],
+        note: 'Leading state technological university across Cebu.',
+        placeLink: 'https://gocebu.vercel.app',
+        site: 'https://www.ctu.edu.ph'
+      },
+      {
+        name: 'Silliman University',
+        city: 'Dumaguete City, Negros Oriental',
+        region: 'Region VII',
+        type: 'Private University',
+        courses: ['Nursing', 'Medicine & Health', 'Law', 'IT & Computer Science', 'Engineering', 'Education'],
+        note: 'Historic coastal university famous for nursing, sciences, and liberal arts.',
+        placeLink: 'go-dumaguete.html',
+        site: 'https://su.edu.ph'
+      },
+      {
+        name: 'West Visayas State University',
+        city: 'Iloilo City',
+        region: 'Region VI',
+        type: 'State University',
+        courses: ['Medicine & Health', 'Nursing', 'Education', 'IT & Computer Science'],
+        note: 'Recognized in Western Visayas for teacher education, nursing, and medicine.',
+        site: 'https://wvsu.edu.ph'
+      },
+      {
+        name: 'Xavier University – Ateneo de Cagayan',
+        city: 'Cagayan de Oro City',
+        region: 'Region X',
+        type: 'Private University',
+        courses: ['Agriculture', 'Law', 'Medicine & Health', 'Business & Accountancy', 'Engineering', 'Nursing'],
+        note: 'Leading Jesuit university in Northern Mindanao.',
+        site: 'https://www.xu.edu.ph'
+      },
+      {
+        name: 'Ateneo de Davao University',
+        city: 'Davao City',
+        region: 'Region XI',
+        type: 'Private University',
+        courses: ['Law', 'Business & Accountancy', 'Engineering', 'IT & Computer Science', 'Nursing', 'Architecture'],
+        note: 'Major research and comprehensive university in Southern Mindanao.',
+        site: 'https://www.addu.edu.ph'
+      }
+    ];
+
+    const state = {
+      query: '',
+      region: '',
+      type: '',
+      course: 'All Courses'
+    };
+
+    const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const searchInput = document.getElementById('schoolSearch');
+    const regionFilter = document.getElementById('regionFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const coursePills = document.getElementById('coursePills');
+    const drawerCourses = document.getElementById('drawerCourses');
+    const schoolGrid = document.getElementById('schoolGrid');
+    const resultCount = document.getElementById('resultCount');
+    const resetBtn = document.getElementById('resetBtn');
+    const drawer = document.getElementById('drawer');
+
+    function populateFilters() {
+      const regions = [...new Set(SCHOOLS.map(s => s.region))].sort();
+      regions.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        regionFilter.appendChild(opt);
+      });
+      renderCoursePills();
+      drawerCourses.innerHTML = COURSES.map(c =>
+        `<a class="drawer-link" href="#course" data-course="${escapeHtml(c)}">${escapeHtml(c)}</a>`
+      ).join('');
+    }
+
+    function renderCoursePills() {
+      coursePills.innerHTML = COURSES.map(c =>
+        `<button type="button" class="pill${state.course === c ? ' active' : ''}" data-course="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join('');
+    }
+
+    function renderSchools() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = SCHOOLS.filter(s => {
+        const matchQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.city.toLowerCase().includes(q) ||
+          s.region.toLowerCase().includes(q) ||
+          s.type.toLowerCase().includes(q) ||
+          s.courses.some(c => c.toLowerCase().includes(q));
+        const matchRegion = !state.region || s.region === state.region;
+        const matchType = !state.type || s.type === state.type;
+        const matchCourse = state.course === 'All Courses' || s.courses.includes(state.course);
+        return matchQuery && matchRegion && matchType && matchCourse;
+      });
+
+      const hasFilters = q || state.region || state.type || state.course !== 'All Courses';
+      resetBtn.hidden = !hasFilters;
+      resultCount.textContent = `Showing ${filtered.length} of ${SCHOOLS.length} institutions`;
+
+      if (!filtered.length) {
+        schoolGrid.innerHTML = `<div class="empty">No matching schools found. Try clearing your filters or searching a different course or city.</div>`;
+        return;
+      }
+
+      schoolGrid.innerHTML = filtered.map(s => `
+        <article class="card">
+          <div class="card-top">
+            <h2>${escapeHtml(s.name)}</h2>
+            <span class="badge">${escapeHtml(s.region)}</span>
+          </div>
+          <p class="loc">📍 ${escapeHtml(s.city)} · ${escapeHtml(s.type)}</p>
+          <p class="note">${escapeHtml(s.note)}</p>
+          <div class="tags">
+            ${s.courses.map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}
+          </div>
+          <div class="card-actions">
+            ${s.site ? `<a class="btn primary" href="${escapeHtml(s.site)}" target="_blank" rel="noopener">Official Site ↗</a>` : ''}
+            ${s.placeLink ? `<a class="btn" href="${escapeHtml(s.placeLink)}">Explore ${escapeHtml(s.city.split(',')[0])} →</a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', e => {
+      state.query = e.target.value;
+      renderSchools();
+    });
+    regionFilter.addEventListener('change', e => {
+      state.region = e.target.value;
+      renderSchools();
+    });
+    typeFilter.addEventListener('change', e => {
+      state.type = e.target.value;
+      renderSchools();
+    });
+    coursePills.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-course]');
+      if (!btn) return;
+      state.course = btn.dataset.course;
+      renderCoursePills();
+      renderSchools();
+    });
+    drawerCourses.addEventListener('click', e => {
+      const link = e.target.closest('a[data-course]');
+      if (!link) return;
+      e.preventDefault();
+      state.course = link.dataset.course;
+      renderCoursePills();
+      renderSchools();
+      drawer.close();
+    });
+    resetBtn.addEventListener('click', () => {
+      state.query = '';
+      state.region = '';
+      state.type = '';
+      state.course = 'All Courses';
+      searchInput.value = '';
+      regionFilter.value = '';
+      typeFilter.value = '';
+      renderCoursePills();
+      renderSchools();
+    });
+
+    populateFilters();
+    renderSchools();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
